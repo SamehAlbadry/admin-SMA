@@ -1,4 +1,148 @@
 import { Link } from 'react-router-dom';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+// Sample data for revenue and active students organized by year
+const revenueData = {
+  2022: {
+    quarter: [
+      { period: 'Q1', value: 15200 },
+      { period: 'Q2', value: 16800 },
+      { period: 'Q3', value: 17200 },
+      { period: 'Q4', value: 18300 }
+    ],
+    month: [
+      { period: 'Jan', value: 4800 },
+      { period: 'Feb', value: 5100 },
+      { period: 'Mar', value: 5300 },
+      { period: 'Apr', value: 5400 },
+      { period: 'May', value: 5600 },
+      { period: 'Jun', value: 5800 },
+      { period: 'Jul', value: 5700 },
+      { period: 'Aug', value: 5800 },
+      { period: 'Sep', value: 5700 },
+      { period: 'Oct', value: 6000 },
+      { period: 'Nov', value: 6100 },
+      { period: 'Dec', value: 6200 }
+    ]
+  },
+  2023: {
+    quarter: [
+      { period: 'Q1', value: 18200 },
+      { period: 'Q2', value: 22500 },
+      { period: 'Q3', value: 24800 },
+      { period: 'Q4', value: 23700 }
+    ],
+    month: [
+      { period: 'Jan', value: 5800 },
+      { period: 'Feb', value: 6100 },
+      { period: 'Mar', value: 6300 },
+      { period: 'Apr', value: 7200 },
+      { period: 'May', value: 7500 },
+      { period: 'Jun', value: 7800 },
+      { period: 'Jul', value: 8100 },
+      { period: 'Aug', value: 8300 },
+      { period: 'Sep', value: 8400 },
+      { period: 'Oct', value: 7800 },
+      { period: 'Nov', value: 7900 },
+      { period: 'Dec', value: 8000 }
+    ]
+  },
+  2024: {
+    quarter: [
+      { period: 'Q1', value: 28900 },
+      { period: 'Q2', value: 32100 },
+      { period: 'Q3', value: 34200 },
+      { period: 'Q4', value: 29300 }
+    ],
+    month: [
+      { period: 'Jan', value: 8900 },
+      { period: 'Feb', value: 9800 },
+      { period: 'Mar', value: 10200 },
+      { period: 'Apr', value: 10800 },
+      { period: 'May', value: 10500 },
+      { period: 'Jun', value: 10800 },
+      { period: 'Jul', value: 11400 },
+      { period: 'Aug', value: 11200 },
+      { period: 'Sep', value: 11600 },
+      { period: 'Oct', value: 10100 },
+      { period: 'Nov', value: 9800 },
+      { period: 'Dec', value: 9400 }
+    ]
+  }
+};
+
+const activeStudentsData = {
+  2022: {
+    quarter: [
+      { period: 'Q1', value: 520 },
+      { period: 'Q2', value: 580 },
+      { period: 'Q3', value: 620 },
+      { period: 'Q4', value: 675 }
+    ],
+    month: [
+      { period: 'Jan', value: 480 },
+      { period: 'Feb', value: 495 },
+      { period: 'Mar', value: 520 },
+      { period: 'Apr', value: 540 },
+      { period: 'May', value: 560 },
+      { period: 'Jun', value: 580 },
+      { period: 'Jul', value: 600 },
+      { period: 'Aug', value: 610 },
+      { period: 'Sep', value: 620 },
+      { period: 'Oct', value: 640 },
+      { period: 'Nov', value: 660 },
+      { period: 'Dec', value: 675 }
+    ]
+  },
+  2023: {
+    quarter: [
+      { period: 'Q1', value: 720 },
+      { period: 'Q2', value: 785 },
+      { period: 'Q3', value: 850 },
+      { period: 'Q4', value: 892 }
+    ],
+    month: [
+      { period: 'Jan', value: 685 },
+      { period: 'Feb', value: 705 },
+      { period: 'Mar', value: 720 },
+      { period: 'Apr', value: 750 },
+      { period: 'May', value: 770 },
+      { period: 'Jun', value: 785 },
+      { period: 'Jul', value: 820 },
+      { period: 'Aug', value: 835 },
+      { period: 'Sep', value: 850 },
+      { period: 'Oct', value: 870 },
+      { period: 'Nov', value: 880 },
+      { period: 'Dec', value: 892 }
+    ]
+  },
+  2024: {
+    quarter: [
+      { period: 'Q1', value: 950 },
+      { period: 'Q2', value: 1080 },
+      { period: 'Q3', value: 1180 },
+      { period: 'Q4', value: 1247 }
+    ],
+    month: [
+      { period: 'Jan', value: 950 },
+      { period: 'Feb', value: 975 },
+      { period: 'Mar', value: 995 },
+      { period: 'Apr', value: 1020 },
+      { period: 'May', value: 1045 },
+      { period: 'Jun', value: 1080 },
+      { period: 'Jul', value: 1125 },
+      { period: 'Aug', value: 1150 },
+      { period: 'Sep', value: 1180 },
+      { period: 'Oct', value: 1205 },
+      { period: 'Nov', value: 1225 },
+      { period: 'Dec', value: 1247 }
+    ]
+  }
+};
+
+const availableYears = [2022, 2023, 2024];
+
 // Dashboard statistics cards data
 const stats = [
   {
@@ -68,6 +212,10 @@ import {
 
 export default function Dashboard() {
   const [courses, setCourses] = useState<CourseWithVideos[]>(coursesWithContent);
+  const [revenueYear, setRevenueYear] = useState(2024);
+  const [revenuePeriod, setRevenuePeriod] = useState<'quarter' | 'month'>('month');
+  const [studentsYear, setStudentsYear] = useState(2024);
+  const [studentsPeriod, setStudentsPeriod] = useState<'quarter' | 'month'>('month');
   const [editingCourse, setEditingCourse] = useState<CourseWithVideos | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddCourseDialogOpen, setIsAddCourseDialogOpen] = useState(false);
@@ -365,6 +513,147 @@ export default function Dashboard() {
         })}
       </div>
 
+      {/* Analytics Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Revenue Chart */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Revenue Analytics</CardTitle>
+                <CardDescription>Track revenue performance over time</CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Select value={revenueYear.toString()} onValueChange={(value) => setRevenueYear(parseInt(value))}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map(year => (
+                      <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={revenuePeriod} onValueChange={(value: 'quarter' | 'month') => setRevenuePeriod(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="quarter">Quarter</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={revenueData[revenueYear]?.[revenuePeriod] || []}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="period"
+                    className="text-muted-foreground"
+                    fontSize={12}
+                  />
+                  <YAxis
+                    className="text-muted-foreground"
+                    fontSize={12}
+                    tickFormatter={(value) => `$${value.toLocaleString()}`}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [`$${value.toLocaleString()}`, 'Revenue']}
+                    labelStyle={{ color: 'hsl(var(--foreground))' }}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: 'hsl(var(--primary))', strokeWidth: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Active Students Chart */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Active Students</CardTitle>
+                <CardDescription>Monitor student engagement trends</CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Select value={studentsYear.toString()} onValueChange={(value) => setStudentsYear(parseInt(value))}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map(year => (
+                      <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={studentsPeriod} onValueChange={(value: 'quarter' | 'month') => setStudentsPeriod(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="quarter">Quarter</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={activeStudentsData[studentsYear]?.[studentsPeriod] || []}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="period"
+                    className="text-muted-foreground"
+                    fontSize={12}
+                  />
+                  <YAxis
+                    className="text-muted-foreground"
+                    fontSize={12}
+                    tickFormatter={(value) => value.toLocaleString()}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [value.toLocaleString(), 'Active Students']}
+                    labelStyle={{ color: 'hsl(var(--foreground))' }}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke="hsl(var(--accent-foreground))"
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--accent-foreground))', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: 'hsl(var(--accent-foreground))', strokeWidth: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Courses */}
         <Card className="lg:col-span-2">
@@ -472,8 +761,8 @@ export default function Dashboard() {
               <span>Add New Course</span>
             </Button>
             <Button variant="outline" className="h-20 flex-col" onClick={() => setIsUploadVideoDialogOpen(true)}>
-              <Video className="w-6 h-6 mb-2" />
-              <span>Upload Videos</span>
+              <Edit className="w-6 h-6 mb-2" />
+              <span>Edit Course</span>
             </Button>
       {/* Upload Videos Dialog */}
       <Dialog open={isUploadVideoDialogOpen} onOpenChange={setIsUploadVideoDialogOpen}>
