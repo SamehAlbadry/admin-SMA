@@ -2,72 +2,146 @@ import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-// Sample data for revenue and active students
+// Sample data for revenue and active students organized by year
 const revenueData = {
-  year: [
-    { period: '2021', value: 48000 },
-    { period: '2022', value: 67500 },
-    { period: '2023', value: 89200 },
-    { period: '2024', value: 124500 }
-  ],
-  quarter: [
-    { period: 'Q1 2023', value: 18200 },
-    { period: 'Q2 2023', value: 22500 },
-    { period: 'Q3 2023', value: 24800 },
-    { period: 'Q4 2023', value: 23700 },
-    { period: 'Q1 2024', value: 28900 },
-    { period: 'Q2 2024', value: 32100 },
-    { period: 'Q3 2024', value: 34200 },
-    { period: 'Q4 2024', value: 29300 }
-  ],
-  month: [
-    { period: 'Jan 2024', value: 8900 },
-    { period: 'Feb 2024', value: 9800 },
-    { period: 'Mar 2024', value: 10200 },
-    { period: 'Apr 2024', value: 10800 },
-    { period: 'May 2024', value: 10500 },
-    { period: 'Jun 2024', value: 10800 },
-    { period: 'Jul 2024', value: 11400 },
-    { period: 'Aug 2024', value: 11200 },
-    { period: 'Sep 2024', value: 11600 },
-    { period: 'Oct 2024', value: 10100 },
-    { period: 'Nov 2024', value: 9800 },
-    { period: 'Dec 2024', value: 9400 }
-  ]
+  2022: {
+    quarter: [
+      { period: 'Q1', value: 15200 },
+      { period: 'Q2', value: 16800 },
+      { period: 'Q3', value: 17200 },
+      { period: 'Q4', value: 18300 }
+    ],
+    month: [
+      { period: 'Jan', value: 4800 },
+      { period: 'Feb', value: 5100 },
+      { period: 'Mar', value: 5300 },
+      { period: 'Apr', value: 5400 },
+      { period: 'May', value: 5600 },
+      { period: 'Jun', value: 5800 },
+      { period: 'Jul', value: 5700 },
+      { period: 'Aug', value: 5800 },
+      { period: 'Sep', value: 5700 },
+      { period: 'Oct', value: 6000 },
+      { period: 'Nov', value: 6100 },
+      { period: 'Dec', value: 6200 }
+    ]
+  },
+  2023: {
+    quarter: [
+      { period: 'Q1', value: 18200 },
+      { period: 'Q2', value: 22500 },
+      { period: 'Q3', value: 24800 },
+      { period: 'Q4', value: 23700 }
+    ],
+    month: [
+      { period: 'Jan', value: 5800 },
+      { period: 'Feb', value: 6100 },
+      { period: 'Mar', value: 6300 },
+      { period: 'Apr', value: 7200 },
+      { period: 'May', value: 7500 },
+      { period: 'Jun', value: 7800 },
+      { period: 'Jul', value: 8100 },
+      { period: 'Aug', value: 8300 },
+      { period: 'Sep', value: 8400 },
+      { period: 'Oct', value: 7800 },
+      { period: 'Nov', value: 7900 },
+      { period: 'Dec', value: 8000 }
+    ]
+  },
+  2024: {
+    quarter: [
+      { period: 'Q1', value: 28900 },
+      { period: 'Q2', value: 32100 },
+      { period: 'Q3', value: 34200 },
+      { period: 'Q4', value: 29300 }
+    ],
+    month: [
+      { period: 'Jan', value: 8900 },
+      { period: 'Feb', value: 9800 },
+      { period: 'Mar', value: 10200 },
+      { period: 'Apr', value: 10800 },
+      { period: 'May', value: 10500 },
+      { period: 'Jun', value: 10800 },
+      { period: 'Jul', value: 11400 },
+      { period: 'Aug', value: 11200 },
+      { period: 'Sep', value: 11600 },
+      { period: 'Oct', value: 10100 },
+      { period: 'Nov', value: 9800 },
+      { period: 'Dec', value: 9400 }
+    ]
+  }
 };
 
 const activeStudentsData = {
-  year: [
-    { period: '2021', value: 480 },
-    { period: '2022', value: 675 },
-    { period: '2023', value: 892 },
-    { period: '2024', value: 1247 }
-  ],
-  quarter: [
-    { period: 'Q1 2023', value: 720 },
-    { period: 'Q2 2023', value: 785 },
-    { period: 'Q3 2023', value: 850 },
-    { period: 'Q4 2023', value: 892 },
-    { period: 'Q1 2024', value: 950 },
-    { period: 'Q2 2024', value: 1080 },
-    { period: 'Q3 2024', value: 1180 },
-    { period: 'Q4 2024', value: 1247 }
-  ],
-  month: [
-    { period: 'Jan 2024', value: 950 },
-    { period: 'Feb 2024', value: 975 },
-    { period: 'Mar 2024', value: 995 },
-    { period: 'Apr 2024', value: 1020 },
-    { period: 'May 2024', value: 1045 },
-    { period: 'Jun 2024', value: 1080 },
-    { period: 'Jul 2024', value: 1125 },
-    { period: 'Aug 2024', value: 1150 },
-    { period: 'Sep 2024', value: 1180 },
-    { period: 'Oct 2024', value: 1205 },
-    { period: 'Nov 2024', value: 1225 },
-    { period: 'Dec 2024', value: 1247 }
-  ]
+  2022: {
+    quarter: [
+      { period: 'Q1', value: 520 },
+      { period: 'Q2', value: 580 },
+      { period: 'Q3', value: 620 },
+      { period: 'Q4', value: 675 }
+    ],
+    month: [
+      { period: 'Jan', value: 480 },
+      { period: 'Feb', value: 495 },
+      { period: 'Mar', value: 520 },
+      { period: 'Apr', value: 540 },
+      { period: 'May', value: 560 },
+      { period: 'Jun', value: 580 },
+      { period: 'Jul', value: 600 },
+      { period: 'Aug', value: 610 },
+      { period: 'Sep', value: 620 },
+      { period: 'Oct', value: 640 },
+      { period: 'Nov', value: 660 },
+      { period: 'Dec', value: 675 }
+    ]
+  },
+  2023: {
+    quarter: [
+      { period: 'Q1', value: 720 },
+      { period: 'Q2', value: 785 },
+      { period: 'Q3', value: 850 },
+      { period: 'Q4', value: 892 }
+    ],
+    month: [
+      { period: 'Jan', value: 685 },
+      { period: 'Feb', value: 705 },
+      { period: 'Mar', value: 720 },
+      { period: 'Apr', value: 750 },
+      { period: 'May', value: 770 },
+      { period: 'Jun', value: 785 },
+      { period: 'Jul', value: 820 },
+      { period: 'Aug', value: 835 },
+      { period: 'Sep', value: 850 },
+      { period: 'Oct', value: 870 },
+      { period: 'Nov', value: 880 },
+      { period: 'Dec', value: 892 }
+    ]
+  },
+  2024: {
+    quarter: [
+      { period: 'Q1', value: 950 },
+      { period: 'Q2', value: 1080 },
+      { period: 'Q3', value: 1180 },
+      { period: 'Q4', value: 1247 }
+    ],
+    month: [
+      { period: 'Jan', value: 950 },
+      { period: 'Feb', value: 975 },
+      { period: 'Mar', value: 995 },
+      { period: 'Apr', value: 1020 },
+      { period: 'May', value: 1045 },
+      { period: 'Jun', value: 1080 },
+      { period: 'Jul', value: 1125 },
+      { period: 'Aug', value: 1150 },
+      { period: 'Sep', value: 1180 },
+      { period: 'Oct', value: 1205 },
+      { period: 'Nov', value: 1225 },
+      { period: 'Dec', value: 1247 }
+    ]
+  }
 };
+
+const availableYears = [2022, 2023, 2024];
 
 // Dashboard statistics cards data
 const stats = [
@@ -138,8 +212,10 @@ import {
 
 export default function Dashboard() {
   const [courses, setCourses] = useState<CourseWithVideos[]>(coursesWithContent);
-  const [revenuePeriod, setRevenuePeriod] = useState<'year' | 'quarter' | 'month'>('month');
-  const [studentsPeriod, setStudentsPeriod] = useState<'year' | 'quarter' | 'month'>('month');
+  const [revenueYear, setRevenueYear] = useState(2024);
+  const [revenuePeriod, setRevenuePeriod] = useState<'quarter' | 'month'>('month');
+  const [studentsYear, setStudentsYear] = useState(2024);
+  const [studentsPeriod, setStudentsPeriod] = useState<'quarter' | 'month'>('month');
   const [editingCourse, setEditingCourse] = useState<CourseWithVideos | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddCourseDialogOpen, setIsAddCourseDialogOpen] = useState(false);
@@ -539,22 +615,33 @@ export default function Dashboard() {
                 <CardTitle>Revenue Analytics</CardTitle>
                 <CardDescription>Track revenue performance over time</CardDescription>
               </div>
-              <Select value={revenuePeriod} onValueChange={(value: 'year' | 'quarter' | 'month') => setRevenuePeriod(value)}>
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="year">Year</SelectItem>
-                  <SelectItem value="quarter">Quarter</SelectItem>
-                  <SelectItem value="month">Month</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2">
+                <Select value={revenueYear.toString()} onValueChange={(value) => setRevenueYear(parseInt(value))}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map(year => (
+                      <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={revenuePeriod} onValueChange={(value: 'quarter' | 'month') => setRevenuePeriod(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="quarter">Quarter</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={revenueData[revenuePeriod]}>
+                <LineChart data={revenueData[revenueYear]?.[revenuePeriod] || []}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis
                     dataKey="period"
@@ -597,22 +684,33 @@ export default function Dashboard() {
                 <CardTitle>Active Students</CardTitle>
                 <CardDescription>Monitor student engagement trends</CardDescription>
               </div>
-              <Select value={studentsPeriod} onValueChange={(value: 'year' | 'quarter' | 'month') => setStudentsPeriod(value)}>
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="year">Year</SelectItem>
-                  <SelectItem value="quarter">Quarter</SelectItem>
-                  <SelectItem value="month">Month</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2">
+                <Select value={studentsYear.toString()} onValueChange={(value) => setStudentsYear(parseInt(value))}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map(year => (
+                      <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={studentsPeriod} onValueChange={(value: 'quarter' | 'month') => setStudentsPeriod(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="quarter">Quarter</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={activeStudentsData[studentsPeriod]}>
+                <LineChart data={activeStudentsData[studentsYear]?.[studentsPeriod] || []}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis
                     dataKey="period"
