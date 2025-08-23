@@ -162,14 +162,6 @@ const stats = [
     color: "bg-green-500"
   },
   {
-    title: "Video Content",
-    value: "156",
-    change: "+20%",
-    changeType: "increase" as const,
-    icon: Video,
-    color: "bg-purple-500"
-  },
-  {
     title: "Revenue",
     value: "$12,450",
     change: "+15%",
