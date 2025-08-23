@@ -1,641 +1,505 @@
-import { CourseWithVideos, coursesWithContent } from '../lib/coursesData';
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { CourseWithVideos, coursesWithContent } from '@/lib/coursesData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 import { 
   Search, 
-  Mail,
-  Phone,
+  Users,
+  Globe,
   BookOpen,
-  CheckCircle,
-  XCircle,
-  MoreHorizontal,
-  UserCheck,
-  UserX,
-  GraduationCap,
-  Eye
+  TrendingUp,
+  Eye,
+  MessageCircle,
+  Award
 } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { addDoc, collection, getDoc, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 
 interface Student {
   id: number;
   name: string;
   email: string;
-  phone: string;
-  avatar: string;
-  status: 'active' | 'inactive' | 'pending';
-  courses: CourseWithVideos[];
-  totalCourses: number;
-  completedCourses: number;
+  whatsappNumber: string;
   country: string;
+  state: string;
+  numberOfCoursesEnrolled: number;
+  coursesEnrolled: string[];
+  aftersaleRecommendationCourse: string;
 }
 
-interface PendingRequest {
-  id: number;
-  studentName: string;
-  email: string;
-  phone: string;
-  courseRequested: string;
-  appliedDate: string;
-  message: string;
-  status: 'pending' | 'approved' | 'rejected';
-}
+const categories = ["Programming", "Data Science", "AI/ML", "Design", "Business", "Marketing"];
 
-async function addStudent(student: Student) {
-  try {
-    const docRef = await addDoc(collection(db, "users"), student);
-    console.log("Document written with ID:", docRef.id);
-  } catch (e) {
-    console.error("Error adding document:", e);
-  }
-}
-
-async function getStudent(): Promise<Student[]> {
-  try {
-    const querySnapshot = await getDocs(collection(db, "users"));
-    const students: Student[] = querySnapshot.docs.map(doc => doc.data() as Student);
-    return students;
-  } catch (e) {
-    console.error("Error fetching students:", e);
-    return [];
-  }
-}
-
-const initialStudents: Student[] = [
+// Sample comprehensive student data
+const studentsData: Student[] = [
   {
     id: 1,
     name: "Emma Davis",
-    email: "emma@example.com",
-    phone: "+1 (555) 111-2222",
-    avatar: "https://randomuser.me/api/portraits/women/1.jpg",
-    status: "active",
-    courses: [coursesWithContent[0], coursesWithContent[1]],
-    totalCourses: 2,
-    completedCourses: 1,
-    country: "USA"
+    email: "emma.davis@example.com",
+    whatsappNumber: "+1-555-0101",
+    country: "USA",
+    state: "California",
+    numberOfCoursesEnrolled: 3,
+    coursesEnrolled: ["React Development", "JavaScript Fundamentals", "UI/UX Design"],
+    aftersaleRecommendationCourse: "Advanced React Patterns"
   },
   {
     id: 2,
-    name: "Frank Miller",
-    email: "frank@example.com",
-    phone: "+1 (555) 333-4444",
-    avatar: "https://randomuser.me/api/portraits/men/2.jpg",
-    status: "inactive",
-    courses: [coursesWithContent[1]],
-    totalCourses: 1,
-    completedCourses: 0,
-    country: "Canada"
+    name: "Ahmed Hassan",
+    email: "ahmed.hassan@example.com",
+    whatsappNumber: "+20-100-123-4567",
+    country: "Egypt",
+    state: "Cairo",
+    numberOfCoursesEnrolled: 2,
+    coursesEnrolled: ["Python for Data Science", "Machine Learning Basics"],
+    aftersaleRecommendationCourse: "Deep Learning Fundamentals"
   },
   {
     id: 3,
-    name: "Grace Liu",
-    email: "grace@example.com",
-    phone: "+1 (555) 555-6666",
-    avatar: "https://randomuser.me/api/portraits/women/3.jpg",
-    status: "active",
-    courses: [coursesWithContent[2]],
-    totalCourses: 1,
-    completedCourses: 1,
-    country: "China"
+    name: "Maria Rodriguez",
+    email: "maria.rodriguez@example.com",
+    whatsappNumber: "+34-600-123-456",
+    country: "Spain",
+    state: "Madrid",
+    numberOfCoursesEnrolled: 1,
+    coursesEnrolled: ["Digital Marketing"],
+    aftersaleRecommendationCourse: "Social Media Strategy"
+  },
+  {
+    id: 4,
+    name: "Liu Wei",
+    email: "liu.wei@example.com",
+    whatsappNumber: "+86-138-0013-8000",
+    country: "China",
+    state: "Beijing",
+    numberOfCoursesEnrolled: 4,
+    coursesEnrolled: ["AI/ML Fundamentals", "Python Programming", "Data Visualization", "Statistics"],
+    aftersaleRecommendationCourse: "Computer Vision"
+  },
+  {
+    id: 5,
+    name: "John Smith",
+    email: "john.smith@example.com",
+    whatsappNumber: "+1-555-0102",
+    country: "USA",
+    state: "New York",
+    numberOfCoursesEnrolled: 2,
+    coursesEnrolled: ["Business Analytics", "Project Management"],
+    aftersaleRecommendationCourse: "Leadership Skills"
+  },
+  {
+    id: 6,
+    name: "Sarah Johnson",
+    email: "sarah.johnson@example.com",
+    whatsappNumber: "+44-7700-900123",
+    country: "UK",
+    state: "London",
+    numberOfCoursesEnrolled: 3,
+    coursesEnrolled: ["Web Design", "Graphic Design", "Photography"],
+    aftersaleRecommendationCourse: "Brand Identity Design"
+  },
+  {
+    id: 7,
+    name: "Raj Patel",
+    email: "raj.patel@example.com",
+    whatsappNumber: "+91-98765-43210",
+    country: "India",
+    state: "Mumbai",
+    numberOfCoursesEnrolled: 5,
+    coursesEnrolled: ["Full Stack Development", "Node.js", "React", "MongoDB", "AWS"],
+    aftersaleRecommendationCourse: "DevOps Fundamentals"
+  },
+  {
+    id: 8,
+    name: "Ana Silva",
+    email: "ana.silva@example.com",
+    whatsappNumber: "+55-11-99999-8888",
+    country: "Brazil",
+    state: "São Paulo",
+    numberOfCoursesEnrolled: 1,
+    coursesEnrolled: ["Digital Marketing"],
+    aftersaleRecommendationCourse: "E-commerce Strategy"
+  },
+  {
+    id: 9,
+    name: "Mohammed Al-Rashid",
+    email: "mohammed.rashid@example.com",
+    whatsappNumber: "+966-50-123-4567",
+    country: "Saudi Arabia",
+    state: "Riyadh",
+    numberOfCoursesEnrolled: 2,
+    coursesEnrolled: ["Cybersecurity Basics", "Network Administration"],
+    aftersaleRecommendationCourse: "Ethical Hacking"
+  },
+  {
+    id: 10,
+    name: "Sophie Martin",
+    email: "sophie.martin@example.com",
+    whatsappNumber: "+33-6-12-34-56-78",
+    country: "France",
+    state: "Paris",
+    numberOfCoursesEnrolled: 3,
+    coursesEnrolled: ["Data Science", "Python", "Statistics"],
+    aftersaleRecommendationCourse: "Machine Learning"
   }
 ];
 
-const initialRequests: PendingRequest[] = [
-  {
-    id: 1,
-    studentName: "Emma Davis",
-    email: "emma@example.com",
-    phone: "+1 (555) 111-2222",
-    courseRequested: "Advanced React Development",
-    appliedDate: "2024-01-25",
-    message: "I'm a frontend developer looking to advance my React skills for my current project.",
-    status: "pending"
-  },
-  {
-    id: 2,
-    studentName: "Frank Miller",
-    email: "frank@example.com",
-    phone: "+1 (555) 333-4444",
-    courseRequested: "Python for Data Science",
-    appliedDate: "2024-01-24",
-    message: "I want to transition into data science and heard great things about this course.",
-    status: "pending"
-  },
-  {
-    id: 3,
-    studentName: "Grace Liu",
-    email: "grace@example.com",
-    phone: "+1 (555) 555-6666",
-    courseRequested: "Machine Learning Basics",
-    appliedDate: "2024-01-23",
-    message: "I have a background in statistics and want to learn ML applications.",
-    status: "pending"
-  }
+// Chart data for analytics
+const countryDistribution = [
+  { name: 'USA', value: 2, color: '#8884d8' },
+  { name: 'Egypt', value: 1, color: '#82ca9d' },
+  { name: 'Spain', value: 1, color: '#ffc658' },
+  { name: 'China', value: 1, color: '#ff7300' },
+  { name: 'UK', value: 1, color: '#00ff00' },
+  { name: 'India', value: 1, color: '#0088fe' },
+  { name: 'Brazil', value: 1, color: '#00c49f' },
+  { name: 'Saudi Arabia', value: 1, color: '#ffbb28' },
+  { name: 'France', value: 1, color: '#ff8042' }
 ];
 
-// --- Students Component ---
+const enrollmentTrends = [
+  { month: 'Jan', students: 45 },
+  { month: 'Feb', students: 52 },
+  { month: 'Mar', students: 48 },
+  { month: 'Apr', students: 61 },
+  { month: 'May', students: 55 },
+  { month: 'Jun', students: 67 },
+  { month: 'Jul', students: 72 },
+  { month: 'Aug', students: 68 },
+  { month: 'Sep', students: 75 },
+  { month: 'Oct', students: 82 },
+  { month: 'Nov', students: 78 },
+  { month: 'Dec', students: 85 }
+];
+
+const courseEnrollmentData = [
+  { category: 'Programming', count: 15 },
+  { category: 'Data Science', count: 8 },
+  { category: 'AI/ML', count: 6 },
+  { category: 'Design', count: 5 },
+  { category: 'Business', count: 4 },
+  { category: 'Marketing', count: 3 }
+];
+
 export default function Students() {
-  const [students, setStudents] = useState<Student[]>(initialStudents);
-  const navigate = useNavigate();
-  const [requests, setRequests] = useState<PendingRequest[]>(initialRequests);
+  const [students] = useState<Student[]>(studentsData);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [selectedRequest, setSelectedRequest] = useState<PendingRequest | null>(null);
-  const [isStudentDialogOpen, setIsStudentDialogOpen] = useState(false);
-  const [isRequestDialogOpen, setIsRequestDialogOpen] = useState(false);
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [newStudent, setNewStudent] = useState<Omit<Student, 'id' | 'courses' | 'totalCourses' | 'completedCourses'>>({
-    name: '',
-    email: '',
-    phone: '',
-    avatar: '',
-    status: 'active',
-    country: ''
-  });
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [countryFilter, setCountryFilter] = useState("all");
+
+  // Get unique countries for filter
+  const countries = Array.from(new Set(students.map(s => s.country))).sort();
 
   const filteredStudents = students.filter(student => {
     const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          student.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || student.status === statusFilter;
     
-    return matchesSearch && matchesStatus;
+    const matchesCategory = categoryFilter === "all" || 
+                           student.coursesEnrolled.some(course => 
+                             course.toLowerCase().includes(categoryFilter.toLowerCase()) ||
+                             (categoryFilter === "Programming" && (course.includes("React") || course.includes("JavaScript") || course.includes("Python") || course.includes("Node.js") || course.includes("Full Stack"))) ||
+                             (categoryFilter === "Data Science" && (course.includes("Data") || course.includes("Statistics") || course.includes("Analytics"))) ||
+                             (categoryFilter === "AI/ML" && (course.includes("AI") || course.includes("ML") || course.includes("Machine Learning") || course.includes("Computer Vision"))) ||
+                             (categoryFilter === "Design" && (course.includes("Design") || course.includes("UI/UX"))) ||
+                             (categoryFilter === "Business" && (course.includes("Business") || course.includes("Project Management") || course.includes("Leadership"))) ||
+                             (categoryFilter === "Marketing" && (course.includes("Marketing") || course.includes("Social Media")))
+                           );
+
+    const matchesCountry = countryFilter === "all" || student.country === countryFilter;
+    
+    return matchesSearch && matchesCategory && matchesCountry;
   });
 
-  const pendingRequests = requests.filter(request => request.status === "pending");
-
-  const handleRejectRequest = (requestId: number) => {
-    setRequests(requests.map(r => 
-      r.id === requestId ? { ...r, status: "rejected" as const } : r
-    ));
-  };
-
-  const handleToggleStudentStatus = (studentId: number) => {
-    setStudents(students.map(student => 
-      student.id === studentId 
-        ? { ...student, status: student.status === "active" ? "inactive" : "active" }
-        : student
-    ));
-  };
-
-  const openStudentDialog = (student: Student) => {
-    setSelectedStudent(student);
-    setIsStudentDialogOpen(true);
-  };
-
-  const openRequestDialog = (request: PendingRequest) => {
-    setSelectedRequest(request);
-    setIsRequestDialogOpen(true);
-  };
+  const totalStudents = students.length;
+  const averageCourses = (students.reduce((sum, s) => sum + s.numberOfCoursesEnrolled, 0) / totalStudents).toFixed(1);
+  const topCountry = countries.reduce((a, b) => 
+    students.filter(s => s.country === a).length > students.filter(s => s.country === b).length ? a : b
+  );
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Students</h1>
-          <p className="text-muted-foreground">Manage student accounts and enrollment requests</p>
+          <h1 className="text-3xl font-bold text-foreground">Student Dashboard</h1>
+          <p className="text-muted-foreground">Comprehensive student analytics and management</p>
         </div>
         <div className="flex items-center space-x-2">
           <Badge variant="secondary" className="text-sm">
-            {students.length} Total Students
+            {totalStudents} Total Students
           </Badge>
           <Badge variant="outline" className="text-sm">
-            {pendingRequests.length} Pending Requests
+            {averageCourses} Avg Courses
           </Badge>
-          <Button onClick={() => setIsAddDialogOpen(true)} variant="default" className="ml-2">Add Student</Button>
         </div>
       </div>
 
-      {/* Add Student Dialog */}
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Add New Student</DialogTitle>
-          </DialogHeader>
-          <form
-            onSubmit={e => {
-              e.preventDefault();
-              setStudents(prev => [
-                ...prev,
-                {
-                  id: prev.length ? Math.max(...prev.map(s => s.id)) + 1 : 1,
-                  ...newStudent,
-                  avatar: newStudent.avatar || `https://randomuser.me/api/portraits/lego/${Math.floor(Math.random()*10)}.jpg`,
-                  courses: [],
-                  totalCourses: 0,
-                  completedCourses: 0
-                }
-              ]);
-              setIsAddDialogOpen(false);
-              setNewStudent({
-                name: '', email: '', phone: '', avatar: '', status: 'active', country: ''
-              });
-            }}
-            className="space-y-4"
-          >
-            <Input required placeholder="Name" value={newStudent.name} onChange={e => setNewStudent(s => ({ ...s, name: e.target.value }))} />
-            <Input required placeholder="Email" value={newStudent.email} onChange={e => setNewStudent(s => ({ ...s, email: e.target.value }))} />
-            <Input required placeholder="Phone" value={newStudent.phone} onChange={e => setNewStudent(s => ({ ...s, phone: e.target.value }))} />
-            <Input placeholder="Country" value={newStudent.country} onChange={e => setNewStudent(s => ({ ...s, country: e.target.value }))} />
-            <Input placeholder="Avatar URL (optional)" value={newStudent.avatar} onChange={e => setNewStudent(s => ({ ...s, avatar: e.target.value }))} />
-            <Select value={newStudent.status} onValueChange={v => setNewStudent(s => ({ ...s, status: v as any }))}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Status" />
+      {/* Analytics Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalStudents}</div>
+            <p className="text-xs text-muted-foreground">+12% from last month</p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Avg Courses/Student</CardTitle>
+            <BookOpen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{averageCourses}</div>
+            <p className="text-xs text-muted-foreground">+0.3 from last month</p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Top Country</CardTitle>
+            <Globe className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{topCountry}</div>
+            <p className="text-xs text-muted-foreground">{students.filter(s => s.country === topCountry).length} students</p>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Countries</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{countries.length}</div>
+            <p className="text-xs text-muted-foreground">Global reach</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Analytics Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Enrollment Trends */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Student Enrollment Trends</CardTitle>
+            <CardDescription>Monthly student enrollment over the year</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={enrollmentTrends}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="month" className="text-muted-foreground" fontSize={12} />
+                  <YAxis className="text-muted-foreground" fontSize={12} />
+                  <Tooltip
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--background))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="students" 
+                    stroke="hsl(var(--primary))" 
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Country Distribution */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Student Distribution</CardTitle>
+            <CardDescription>By country</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={countryDistribution}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                    label={({ name, value }) => `${name}: ${value}`}
+                  >
+                    {countryDistribution.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Course Category Analytics */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Course Category Popularity</CardTitle>
+          <CardDescription>Number of enrollments by category</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={courseEnrollmentData}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis dataKey="category" className="text-muted-foreground" fontSize={12} />
+                <YAxis className="text-muted-foreground" fontSize={12} />
+                <Tooltip
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--background))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '6px'
+                  }}
+                />
+                <Bar dataKey="count" fill="hsl(var(--primary))" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Search & Filters</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search students by name or email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Course Category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category} value={category}>{category}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
-            <div className="flex justify-end">
-              <Button type="submit">Add Student</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Tabs defaultValue="students" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="students">Active Students</TabsTrigger>
-          <TabsTrigger value="requests" className="relative">
-            Pending Requests
-            {pendingRequests.length > 0 && (
-              <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 text-xs">
-                {pendingRequests.length}
-              </Badge>
-            )}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="students" className="space-y-6">
-          {/* Students Filters */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Filter Students</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search students by name or email..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Students List */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredStudents.map((student) => (
-              <Card key={student.id} className="overflow-hidden">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center space-x-3">
-                      <Avatar>
-                        <AvatarImage src={student.avatar} alt={student.name} />
-                        <AvatarFallback>{student.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <CardTitle className="text-lg">{student.name}</CardTitle>
-                        <CardDescription className="flex items-center">
-                          <Mail className="w-3 h-3 mr-1" />
-                          {student.email}
-                        </CardDescription>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge variant={student.status === "active" ? "default" : "secondary"}>
-                        {student.status}
-                      </Badge>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => navigate(`/student/${student.id}`, { state: { student } })}>
-                            <UserCheck className="w-4 h-4 mr-2" />
-                            Profile
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleToggleStudentStatus(student.id)}>
-                            {student.status === "active" ? (
-                              <>
-                                <UserX className="w-4 h-4 mr-2" />
-                                Deactivate
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck className="w-4 h-4 mr-2" />
-                                Activate
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                </CardHeader>
-                
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <Phone className="w-3 h-3 mr-2" />
-                      {student.phone}
-                    </div>
-                    
-                    <div className="pt-2 border-t">
-                      <div className="flex items-center justify-between text-sm mb-2">
-                        <span className="text-muted-foreground">Course Progress</span>
-                        <span className="font-medium">{student.completedCourses}/{student.courses.length}</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <BookOpen className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">
-                          {student.courses.length} course{student.courses.length !== 1 ? 's' : ''} enrolled
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            <Select value={countryFilter} onValueChange={setCountryFilter}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Country" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Countries</SelectItem>
+                {countries.map((country) => (
+                  <SelectItem key={country} value={country}>{country}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+        </CardContent>
+      </Card>
 
-          {filteredStudents.length === 0 && (
-            <Card>
-              <CardContent className="py-16">
-                <div className="text-center space-y-4">
-                  <GraduationCap className="w-12 h-12 mx-auto text-muted-foreground" />
-                  <div>
-                    <h3 className="text-lg font-medium">No students found</h3>
-                    <p className="text-muted-foreground">Try adjusting your search filters.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
-        <TabsContent value="requests" className="space-y-6">
-          {/* Pending Requests */}
-          <div className="space-y-4">
-            {pendingRequests.map((request) => (
-              <Card key={request.id}>
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg">{request.studentName}</CardTitle>
-                      <CardDescription className="space-y-1">
-                        <div className="flex items-center">
-                          <Mail className="w-3 h-3 mr-1" />
-                          {request.email}
-                        </div>
-                        <div className="flex items-center">
-                          <Phone className="w-3 h-3 mr-1" />
-                          {request.phone}
-                        </div>
-                      </CardDescription>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge variant="secondary">
-                        Applied {new Date(request.appliedDate).toLocaleDateString()}
-                      </Badge>
-                    </div>
-                  </div>
-                </CardHeader>
-                
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="font-medium text-sm mb-1">Course Requested:</h4>
-                      <div className="flex items-center text-sm">
-                        <BookOpen className="w-3 h-3 mr-2 text-primary" />
-                        {request.courseRequested}
+      {/* Students Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Students Data</CardTitle>
+          <CardDescription>
+            Showing {filteredStudents.length} of {totalStudents} students
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>WhatsApp</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead>State</TableHead>
+                  <TableHead className="text-center">Courses Count</TableHead>
+                  <TableHead>Enrolled Courses</TableHead>
+                  <TableHead>Recommended Course</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredStudents.map((student) => (
+                  <TableRow key={student.id}>
+                    <TableCell className="font-medium">{student.name}</TableCell>
+                    <TableCell className="text-muted-foreground">{student.email}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <MessageCircle className="w-3 h-3 text-green-600" />
+                        <span className="text-sm">{student.whatsappNumber}</span>
                       </div>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-sm mb-1">Message:</h4>
-                      <p className="text-sm text-muted-foreground">{request.message}</p>
-                    </div>
-                    
-                    <div className="flex items-center justify-between pt-2 border-t">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openRequestDialog(request)}
-                      >
-                        <Eye className="w-4 h-4 mr-2" />
-                        View Details
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <Globe className="w-3 h-3 text-muted-foreground" />
+                        <span>{student.country}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{student.state}</TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant="secondary">{student.numberOfCoursesEnrolled}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        {student.coursesEnrolled.map((course, index) => (
+                          <Badge key={index} variant="outline" className="text-xs mr-1 mb-1">
+                            {course}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <Award className="w-3 h-3 text-yellow-600" />
+                        <span className="text-sm">{student.aftersaleRecommendationCourse}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Button variant="ghost" size="sm">
+                        <Eye className="w-4 h-4" />
                       </Button>
-                      
-                      <div className="flex space-x-2">
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="outline" size="sm">
-                              <XCircle className="w-4 h-4 mr-2" />
-                              Reject
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Reject Application</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Are you sure you want to reject {request.studentName}'s application for {request.courseRequested}?
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleRejectRequest(request.id)}>
-                                Reject
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                        
-                        <Button size="sm">
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          Approve
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
-
-          {pendingRequests.length === 0 && (
-            <Card>
-              <CardContent className="py-16">
-                <div className="text-center space-y-4">
-                  <UserCheck className="w-12 h-12 mx-auto text-muted-foreground" />
-                  <div>
-                    <h3 className="text-lg font-medium">No pending requests</h3>
-                    <p className="text-muted-foreground">All student enrollment requests have been processed.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-      </Tabs>
-
-      {/* Student Details Dialog */}
-      <Dialog open={isStudentDialogOpen} onOpenChange={(open) => {
-        setIsStudentDialogOpen(open);
-        if (!open) setSelectedStudent(null);
-      }}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Student Details</DialogTitle>
-          </DialogHeader>
-          {selectedStudent && (
-            <div className="space-y-6">
-              <div className="flex items-center space-x-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage src={selectedStudent.avatar} alt={selectedStudent.name} />
-                  <AvatarFallback className="text-lg">
-                    {selectedStudent.name.split(' ').map(n => n[0]).join('')}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="text-xl font-bold">{selectedStudent.name}</h3>
-                  <p className="text-muted-foreground">{selectedStudent.email}</p>
-                  <Badge variant={selectedStudent.status === "active" ? "default" : "secondary"}>
-                    {selectedStudent.status}
-                  </Badge>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h4 className="font-medium mb-2">Contact Information</h4>
-                  <div className="space-y-2 text-sm">
-                    <div>Phone: {selectedStudent.phone}</div>
-                    <div>country: {selectedStudent.country}</div>
-                  </div>
-                </div>
-                
-                <div>
-                  <h4 className="font-medium mb-2">Course Progress</h4>
-                  <div className="space-y-2 text-sm">
-                    <div>Total Courses: {selectedStudent.totalCourses}</div>
-                    <div>Completed: {selectedStudent.completedCourses}</div>
-                    <div>In Progress: {selectedStudent.totalCourses - selectedStudent.completedCourses}</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-2">Enrolled Courses</h4>
-                <div className="space-y-2">
-                  {selectedStudent.courses.map((course, index) => (
-                    <div key={index} className="flex items-center p-2 border rounded-lg">
-                      <BookOpen className="w-4 h-4 mr-2 text-primary" />
-                      <span className="text-sm">{course.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          
+          {filteredStudents.length === 0 && (
+            <div className="text-center py-16">
+              <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-medium">No students found</h3>
+              <p className="text-muted-foreground">Try adjusting your search filters.</p>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Request Details Dialog */}
-      <Dialog open={isRequestDialogOpen} onOpenChange={setIsRequestDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Enrollment Request Details</DialogTitle>
-          </DialogHeader>
-          {selectedRequest && (
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-bold text-lg">{selectedRequest.studentName}</h3>
-                <p className="text-muted-foreground">{selectedRequest.email}</p>
-                <p className="text-muted-foreground">{selectedRequest.phone}</p>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-1">Course Requested:</h4>
-                <div className="flex items-center p-2 bg-accent rounded-lg">
-                  <BookOpen className="w-4 h-4 mr-2 text-primary" />
-                  <span>{selectedRequest.courseRequested}</span>
-                </div>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-1">Application Date:</h4>
-                <p className="text-sm text-muted-foreground">
-                  {new Date(selectedRequest.appliedDate).toLocaleDateString()}
-                </p>
-              </div>
-              
-              <div>
-                <h4 className="font-medium mb-1">Message:</h4>
-                <p className="text-sm text-muted-foreground p-3 bg-muted rounded-lg">
-                  {selectedRequest.message}
-                </p>
-              </div>
-              
-              <div className="flex space-x-2 pt-4">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    handleRejectRequest(selectedRequest.id);
-                    setIsRequestDialogOpen(false);
-                  }}
-                >
-                  <XCircle className="w-4 h-4 mr-2" />
-                  Reject
-                </Button>
-                <Button
-                  className="flex-1"
-                  onClick={() => {
-                    //handleApproveRequest(selectedRequest.id);
-                    setIsRequestDialogOpen(false);
-                  }}
-                >
-                  <CheckCircle className="w-4 h-4 mr-2" />
-                  Approve
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-export { initialStudents, initialRequests };
