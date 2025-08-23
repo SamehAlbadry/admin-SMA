@@ -1,5 +1,71 @@
 import React, { useState } from 'react';
 import { CourseWithVideos, coursesWithContent } from '@/lib/coursesData';
+
+// Legacy interface for backward compatibility with course pages
+interface LegacyStudent {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  avatar: string;
+  status: 'active' | 'inactive' | 'pending';
+  courses: CourseWithVideos[];
+  totalCourses: number;
+  completedCourses: number;
+  country: string;
+}
+
+// Legacy student data for backward compatibility
+export const initialStudents: LegacyStudent[] = [
+  {
+    id: 1,
+    name: "Emma Davis",
+    email: "emma.davis@example.com",
+    phone: "+1-555-0101",
+    avatar: "https://randomuser.me/api/portraits/women/1.jpg",
+    status: "active",
+    courses: [coursesWithContent[0], coursesWithContent[1]],
+    totalCourses: 2,
+    completedCourses: 1,
+    country: "USA"
+  },
+  {
+    id: 2,
+    name: "Ahmed Hassan",
+    email: "ahmed.hassan@example.com",
+    phone: "+20-100-123-4567",
+    avatar: "https://randomuser.me/api/portraits/men/2.jpg",
+    status: "active",
+    courses: [coursesWithContent[2]],
+    totalCourses: 1,
+    completedCourses: 0,
+    country: "Egypt"
+  },
+  {
+    id: 3,
+    name: "Maria Rodriguez",
+    email: "maria.rodriguez@example.com",
+    phone: "+34-600-123-456",
+    avatar: "https://randomuser.me/api/portraits/women/3.jpg",
+    status: "active",
+    courses: [coursesWithContent[1]],
+    totalCourses: 1,
+    completedCourses: 1,
+    country: "Spain"
+  },
+  {
+    id: 4,
+    name: "Liu Wei",
+    email: "liu.wei@example.com",
+    phone: "+86-138-0013-8000",
+    avatar: "https://randomuser.me/api/portraits/men/4.jpg",
+    status: "active",
+    courses: [coursesWithContent[0], coursesWithContent[2]],
+    totalCourses: 2,
+    completedCourses: 1,
+    country: "China"
+  }
+];
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
