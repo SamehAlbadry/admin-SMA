@@ -761,8 +761,8 @@ export default function Dashboard() {
               <span>Add New Course</span>
             </Button>
             <Button variant="outline" className="h-20 flex-col" onClick={() => setIsUploadVideoDialogOpen(true)}>
-              <Video className="w-6 h-6 mb-2" />
-              <span>Upload Videos</span>
+              <Edit className="w-6 h-6 mb-2" />
+              <span>Edit Course</span>
             </Button>
       {/* Upload Videos Dialog */}
       <Dialog open={isUploadVideoDialogOpen} onOpenChange={setIsUploadVideoDialogOpen}>
