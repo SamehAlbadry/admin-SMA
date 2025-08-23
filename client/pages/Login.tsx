@@ -25,6 +25,13 @@ const Login: React.FC = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <form onSubmit={handleSubmit} className="bg-white p-8 rounded shadow-md w-96">
+        <div className="flex justify-center mb-6">
+          <img
+            src="https://cdn.builder.io/api/v1/image/assets%2F38ef883953564d1a82331b4c525de032%2Fe861ade0635241c398abb23cc1b3fee3?format=webp&width=800"
+            alt="Smart Learning Academy Logo"
+            className="w-32 h-32 object-contain"
+          />
+        </div>
         <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
         {error && <div className="mb-4 text-red-500">{error}</div>}
         <div className="mb-4">
