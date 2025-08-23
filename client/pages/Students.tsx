@@ -72,16 +72,19 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
-import { 
-  Search, 
+import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import {
+  Search,
   Users,
   Globe,
   BookOpen,
   TrendingUp,
   Eye,
   MessageCircle,
-  Award
+  Award,
+  Send,
+  X
 } from 'lucide-react';
 
 interface Student {
@@ -91,9 +94,11 @@ interface Student {
   whatsappNumber: string;
   country: string;
   state: string;
+  courseCategory: string;
   numberOfCoursesEnrolled: number;
   coursesEnrolled: string[];
   aftersaleRecommendationCourse: string;
+  recommendationSent?: boolean;
 }
 
 const categories = ["Programming", "Data Science", "AI/ML", "Design", "Business", "Marketing"];
@@ -107,9 +112,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+1-555-0101",
     country: "USA",
     state: "California",
+    courseCategory: "Programming",
     numberOfCoursesEnrolled: 3,
     coursesEnrolled: ["React Development", "JavaScript Fundamentals", "UI/UX Design"],
-    aftersaleRecommendationCourse: "Advanced React Patterns"
+    aftersaleRecommendationCourse: "Advanced React Patterns",
+    recommendationSent: false
   },
   {
     id: 2,
@@ -118,9 +125,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+20-100-123-4567",
     country: "Egypt",
     state: "Cairo",
+    courseCategory: "Data Science",
     numberOfCoursesEnrolled: 2,
     coursesEnrolled: ["Python for Data Science", "Machine Learning Basics"],
-    aftersaleRecommendationCourse: "Deep Learning Fundamentals"
+    aftersaleRecommendationCourse: "Deep Learning Fundamentals",
+    recommendationSent: true
   },
   {
     id: 3,
@@ -129,9 +138,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+34-600-123-456",
     country: "Spain",
     state: "Madrid",
+    courseCategory: "Marketing",
     numberOfCoursesEnrolled: 1,
     coursesEnrolled: ["Digital Marketing"],
-    aftersaleRecommendationCourse: "Social Media Strategy"
+    aftersaleRecommendationCourse: "Social Media Strategy",
+    recommendationSent: false
   },
   {
     id: 4,
@@ -140,9 +151,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+86-138-0013-8000",
     country: "China",
     state: "Beijing",
+    courseCategory: "AI/ML",
     numberOfCoursesEnrolled: 4,
     coursesEnrolled: ["AI/ML Fundamentals", "Python Programming", "Data Visualization", "Statistics"],
-    aftersaleRecommendationCourse: "Computer Vision"
+    aftersaleRecommendationCourse: "Computer Vision",
+    recommendationSent: true
   },
   {
     id: 5,
@@ -151,9 +164,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+1-555-0102",
     country: "USA",
     state: "New York",
+    courseCategory: "Business",
     numberOfCoursesEnrolled: 2,
     coursesEnrolled: ["Business Analytics", "Project Management"],
-    aftersaleRecommendationCourse: "Leadership Skills"
+    aftersaleRecommendationCourse: "Leadership Skills",
+    recommendationSent: false
   },
   {
     id: 6,
@@ -162,9 +177,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+44-7700-900123",
     country: "UK",
     state: "London",
+    courseCategory: "Design",
     numberOfCoursesEnrolled: 3,
     coursesEnrolled: ["Web Design", "Graphic Design", "Photography"],
-    aftersaleRecommendationCourse: "Brand Identity Design"
+    aftersaleRecommendationCourse: "Brand Identity Design",
+    recommendationSent: true
   },
   {
     id: 7,
@@ -173,9 +190,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+91-98765-43210",
     country: "India",
     state: "Mumbai",
+    courseCategory: "Programming",
     numberOfCoursesEnrolled: 5,
     coursesEnrolled: ["Full Stack Development", "Node.js", "React", "MongoDB", "AWS"],
-    aftersaleRecommendationCourse: "DevOps Fundamentals"
+    aftersaleRecommendationCourse: "DevOps Fundamentals",
+    recommendationSent: false
   },
   {
     id: 8,
@@ -184,9 +203,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+55-11-99999-8888",
     country: "Brazil",
     state: "São Paulo",
+    courseCategory: "Marketing",
     numberOfCoursesEnrolled: 1,
     coursesEnrolled: ["Digital Marketing"],
-    aftersaleRecommendationCourse: "E-commerce Strategy"
+    aftersaleRecommendationCourse: "E-commerce Strategy",
+    recommendationSent: true
   },
   {
     id: 9,
@@ -195,9 +216,11 @@ const studentsData: Student[] = [
     whatsappNumber: "+966-50-123-4567",
     country: "Saudi Arabia",
     state: "Riyadh",
+    courseCategory: "Programming",
     numberOfCoursesEnrolled: 2,
     coursesEnrolled: ["Cybersecurity Basics", "Network Administration"],
-    aftersaleRecommendationCourse: "Ethical Hacking"
+    aftersaleRecommendationCourse: "Ethical Hacking",
+    recommendationSent: false
   },
   {
     id: 10,
@@ -206,39 +229,97 @@ const studentsData: Student[] = [
     whatsappNumber: "+33-6-12-34-56-78",
     country: "France",
     state: "Paris",
+    courseCategory: "Data Science",
     numberOfCoursesEnrolled: 3,
     coursesEnrolled: ["Data Science", "Python", "Statistics"],
-    aftersaleRecommendationCourse: "Machine Learning"
+    aftersaleRecommendationCourse: "Machine Learning",
+    recommendationSent: true
   }
 ];
 
-// Chart data for analytics
+// Chart data for analytics - Map style visualization
 const countryDistribution = [
-  { name: 'USA', value: 2, color: '#8884d8' },
-  { name: 'Egypt', value: 1, color: '#82ca9d' },
-  { name: 'Spain', value: 1, color: '#ffc658' },
-  { name: 'China', value: 1, color: '#ff7300' },
-  { name: 'UK', value: 1, color: '#00ff00' },
-  { name: 'India', value: 1, color: '#0088fe' },
-  { name: 'Brazil', value: 1, color: '#00c49f' },
-  { name: 'Saudi Arabia', value: 1, color: '#ffbb28' },
-  { name: 'France', value: 1, color: '#ff8042' }
+  { name: 'USA', value: 2, students: 2, flag: '🇺🇸' },
+  { name: 'Egypt', value: 1, students: 1, flag: '🇪🇬' },
+  { name: 'Spain', value: 1, students: 1, flag: '🇪🇸' },
+  { name: 'China', value: 1, students: 1, flag: '🇨🇳' },
+  { name: 'UK', value: 1, students: 1, flag: '🇬🇧' },
+  { name: 'India', value: 1, students: 1, flag: '🇮🇳' },
+  { name: 'Brazil', value: 1, students: 1, flag: '🇧🇷' },
+  { name: 'Saudi Arabia', value: 1, students: 1, flag: '🇸🇦' },
+  { name: 'France', value: 1, students: 1, flag: '🇫🇷' }
 ];
 
-const enrollmentTrends = [
-  { month: 'Jan', students: 45 },
-  { month: 'Feb', students: 52 },
-  { month: 'Mar', students: 48 },
-  { month: 'Apr', students: 61 },
-  { month: 'May', students: 55 },
-  { month: 'Jun', students: 67 },
-  { month: 'Jul', students: 72 },
-  { month: 'Aug', students: 68 },
-  { month: 'Sep', students: 75 },
-  { month: 'Oct', students: 82 },
-  { month: 'Nov', students: 78 },
-  { month: 'Dec', students: 85 }
-];
+const enrollmentTrends = {
+  2022: {
+    quarter: [
+      { period: 'Q1', students: 120 },
+      { period: 'Q2', students: 145 },
+      { period: 'Q3', students: 167 },
+      { period: 'Q4', students: 189 }
+    ],
+    month: [
+      { period: 'Jan', students: 35 },
+      { period: 'Feb', students: 42 },
+      { period: 'Mar', students: 43 },
+      { period: 'Apr', students: 48 },
+      { period: 'May', students: 49 },
+      { period: 'Jun', students: 48 },
+      { period: 'Jul', students: 52 },
+      { period: 'Aug', students: 55 },
+      { period: 'Sep', students: 60 },
+      { period: 'Oct', students: 58 },
+      { period: 'Nov', students: 65 },
+      { period: 'Dec', students: 66 }
+    ]
+  },
+  2023: {
+    quarter: [
+      { period: 'Q1', students: 195 },
+      { period: 'Q2', students: 225 },
+      { period: 'Q3', students: 267 },
+      { period: 'Q4', students: 289 }
+    ],
+    month: [
+      { period: 'Jan', students: 62 },
+      { period: 'Feb', students: 65 },
+      { period: 'Mar', students: 68 },
+      { period: 'Apr', students: 72 },
+      { period: 'May', students: 75 },
+      { period: 'Jun', students: 78 },
+      { period: 'Jul', students: 82 },
+      { period: 'Aug', students: 88 },
+      { period: 'Sep', students: 97 },
+      { period: 'Oct', students: 92 },
+      { period: 'Nov', students: 98 },
+      { period: 'Dec', students: 99 }
+    ]
+  },
+  2024: {
+    quarter: [
+      { period: 'Q1', students: 310 },
+      { period: 'Q2', students: 345 },
+      { period: 'Q3', students: 378 },
+      { period: 'Q4', students: 395 }
+    ],
+    month: [
+      { period: 'Jan', students: 95 },
+      { period: 'Feb', students: 102 },
+      { period: 'Mar', students: 113 },
+      { period: 'Apr', students: 111 },
+      { period: 'May', students: 115 },
+      { period: 'Jun', students: 119 },
+      { period: 'Jul', students: 122 },
+      { period: 'Aug', students: 125 },
+      { period: 'Sep', students: 131 },
+      { period: 'Oct', students: 128 },
+      { period: 'Nov', students: 133 },
+      { period: 'Dec', students: 134 }
+    ]
+  }
+};
+
+const availableYears = [2022, 2023, 2024];
 
 const courseEnrollmentData = [
   { category: 'Programming', count: 15 },
@@ -250,10 +331,12 @@ const courseEnrollmentData = [
 ];
 
 export default function Students() {
-  const [students] = useState<Student[]>(studentsData);
+  const [students, setStudents] = useState<Student[]>(studentsData);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [countryFilter, setCountryFilter] = useState("all");
+  const [enrollmentYear, setEnrollmentYear] = useState(2024);
+  const [enrollmentPeriod, setEnrollmentPeriod] = useState<'quarter' | 'month'>('month');
 
   // Get unique countries for filter
   const countries = Array.from(new Set(students.map(s => s.country))).sort();
@@ -279,10 +362,17 @@ export default function Students() {
   });
 
   const totalStudents = students.length;
-  const averageCourses = (students.reduce((sum, s) => sum + s.numberOfCoursesEnrolled, 0) / totalStudents).toFixed(1);
-  const topCountry = countries.reduce((a, b) => 
+  const topCountry = countries.reduce((a, b) =>
     students.filter(s => s.country === a).length > students.filter(s => s.country === b).length ? a : b
   );
+
+  const toggleRecommendation = (studentId: number) => {
+    setStudents(prev => prev.map(student =>
+      student.id === studentId
+        ? { ...student, recommendationSent: !student.recommendationSent }
+        : student
+    ));
+  };
 
   return (
     <div className="space-y-6">
@@ -303,7 +393,7 @@ export default function Students() {
       </div>
 
       {/* Analytics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Students</CardTitle>
@@ -314,18 +404,7 @@ export default function Students() {
             <p className="text-xs text-muted-foreground">+12% from last month</p>
           </CardContent>
         </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg Courses/Student</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{averageCourses}</div>
-            <p className="text-xs text-muted-foreground">+0.3 from last month</p>
-          </CardContent>
-        </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Top Country</CardTitle>
@@ -336,17 +415,36 @@ export default function Students() {
             <p className="text-xs text-muted-foreground">{students.filter(s => s.country === topCountry).length} students</p>
           </CardContent>
         </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Countries</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{countries.length}</div>
-            <p className="text-xs text-muted-foreground">Global reach</p>
-          </CardContent>
-        </Card>
+
+        <TooltipProvider>
+          <UITooltip>
+            <TooltipTrigger asChild>
+              <Card className="cursor-help">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Countries</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{countries.length}</div>
+                  <p className="text-xs text-muted-foreground">Global reach</p>
+                </CardContent>
+              </Card>
+            </TooltipTrigger>
+            <TooltipContent>
+              <div className="max-w-xs">
+                <p className="font-semibold mb-2">Countries with Students:</p>
+                <div className="grid grid-cols-2 gap-1 text-sm">
+                  {countries.map((country, index) => (
+                    <div key={index} className="flex items-center gap-1">
+                      <span>{countryDistribution.find(c => c.name === country)?.flag}</span>
+                      <span>{country}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </TooltipContent>
+          </UITooltip>
+        </TooltipProvider>
       </div>
 
       {/* Analytics Charts */}
@@ -354,29 +452,60 @@ export default function Students() {
         {/* Enrollment Trends */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Student Enrollment Trends</CardTitle>
-            <CardDescription>Monthly student enrollment over the year</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Student Enrollment Trends</CardTitle>
+                <CardDescription>Track enrollment performance over time</CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Select value={enrollmentYear.toString()} onValueChange={(value) => setEnrollmentYear(parseInt(value))}>
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map(year => (
+                      <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={enrollmentPeriod} onValueChange={(value: 'quarter' | 'month') => setEnrollmentPeriod(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="quarter">Quarter</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={enrollmentTrends}>
+                <LineChart data={enrollmentTrends[enrollmentYear]?.[enrollmentPeriod] || []}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="month" className="text-muted-foreground" fontSize={12} />
+                  <XAxis
+                    dataKey="period"
+                    className="text-muted-foreground"
+                    fontSize={12}
+                  />
                   <YAxis className="text-muted-foreground" fontSize={12} />
                   <Tooltip
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--background))', 
+                    formatter={(value: number) => [value.toLocaleString(), 'Students']}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
                       border: '1px solid hsl(var(--border))',
                       borderRadius: '6px'
                     }}
                   />
-                  <Line 
-                    type="monotone" 
-                    dataKey="students" 
-                    stroke="hsl(var(--primary))" 
+                  <Line
+                    type="monotone"
+                    dataKey="students"
+                    stroke="hsl(var(--primary))"
                     strokeWidth={2}
                     dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: 'hsl(var(--primary))', strokeWidth: 2 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -384,32 +513,36 @@ export default function Students() {
           </CardContent>
         </Card>
 
-        {/* Country Distribution */}
+        {/* Country Distribution Map */}
         <Card>
           <CardHeader>
             <CardTitle>Student Distribution</CardTitle>
-            <CardDescription>By country</CardDescription>
+            <CardDescription>Global student map</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={countryDistribution}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                    label={({ name, value }) => `${name}: ${value}`}
-                  >
-                    {countryDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="h-80 overflow-y-auto">
+              <div className="space-y-3">
+                {countryDistribution.map((country, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent/50 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{country.flag}</span>
+                      <div>
+                        <p className="font-medium">{country.name}</p>
+                        <p className="text-sm text-muted-foreground">{country.students} student{country.students !== 1 ? 's' : ''}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="w-20 bg-muted rounded-full h-2">
+                        <div
+                          className="bg-primary h-2 rounded-full transition-all"
+                          style={{ width: `${(country.students / Math.max(...countryDistribution.map(c => c.students))) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-muted-foreground mt-1 block">{((country.students / totalStudents) * 100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -504,6 +637,7 @@ export default function Students() {
                   <TableHead>WhatsApp</TableHead>
                   <TableHead>Country</TableHead>
                   <TableHead>State</TableHead>
+                  <TableHead>Course Category</TableHead>
                   <TableHead className="text-center">Courses Count</TableHead>
                   <TableHead>Enrolled Courses</TableHead>
                   <TableHead>Recommended Course</TableHead>
@@ -528,6 +662,9 @@ export default function Students() {
                       </div>
                     </TableCell>
                     <TableCell>{student.state}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{student.courseCategory}</Badge>
+                    </TableCell>
                     <TableCell className="text-center">
                       <Badge variant="secondary">{student.numberOfCoursesEnrolled}</Badge>
                     </TableCell>
@@ -547,9 +684,23 @@ export default function Students() {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
-                      <Button variant="ghost" size="sm">
-                        <Eye className="w-4 h-4" />
-                      </Button>
+                      <div className="flex items-center gap-2 justify-center">
+                        <Button variant="ghost" size="sm">
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant={student.recommendationSent ? "outline" : "default"}
+                          size="sm"
+                          onClick={() => toggleRecommendation(student.id)}
+                          className={student.recommendationSent ? "text-muted-foreground" : ""}
+                        >
+                          {student.recommendationSent ? (
+                            <><X className="w-3 h-3 mr-1" />No</>
+                          ) : (
+                            <><Send className="w-3 h-3 mr-1" />Yes</>
+                          )}
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
