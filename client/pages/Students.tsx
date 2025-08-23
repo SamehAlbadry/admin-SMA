@@ -386,9 +386,6 @@ export default function Students() {
           <Badge variant="secondary" className="text-sm">
             {totalStudents} Total Students
           </Badge>
-          <Badge variant="outline" className="text-sm">
-            {averageCourses} Avg Courses
-          </Badge>
         </div>
       </div>
 
