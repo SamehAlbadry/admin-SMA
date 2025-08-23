@@ -1,4 +1,74 @@
 import { Link } from 'react-router-dom';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+// Sample data for revenue and active students
+const revenueData = {
+  year: [
+    { period: '2021', value: 48000 },
+    { period: '2022', value: 67500 },
+    { period: '2023', value: 89200 },
+    { period: '2024', value: 124500 }
+  ],
+  quarter: [
+    { period: 'Q1 2023', value: 18200 },
+    { period: 'Q2 2023', value: 22500 },
+    { period: 'Q3 2023', value: 24800 },
+    { period: 'Q4 2023', value: 23700 },
+    { period: 'Q1 2024', value: 28900 },
+    { period: 'Q2 2024', value: 32100 },
+    { period: 'Q3 2024', value: 34200 },
+    { period: 'Q4 2024', value: 29300 }
+  ],
+  month: [
+    { period: 'Jan 2024', value: 8900 },
+    { period: 'Feb 2024', value: 9800 },
+    { period: 'Mar 2024', value: 10200 },
+    { period: 'Apr 2024', value: 10800 },
+    { period: 'May 2024', value: 10500 },
+    { period: 'Jun 2024', value: 10800 },
+    { period: 'Jul 2024', value: 11400 },
+    { period: 'Aug 2024', value: 11200 },
+    { period: 'Sep 2024', value: 11600 },
+    { period: 'Oct 2024', value: 10100 },
+    { period: 'Nov 2024', value: 9800 },
+    { period: 'Dec 2024', value: 9400 }
+  ]
+};
+
+const activeStudentsData = {
+  year: [
+    { period: '2021', value: 480 },
+    { period: '2022', value: 675 },
+    { period: '2023', value: 892 },
+    { period: '2024', value: 1247 }
+  ],
+  quarter: [
+    { period: 'Q1 2023', value: 720 },
+    { period: 'Q2 2023', value: 785 },
+    { period: 'Q3 2023', value: 850 },
+    { period: 'Q4 2023', value: 892 },
+    { period: 'Q1 2024', value: 950 },
+    { period: 'Q2 2024', value: 1080 },
+    { period: 'Q3 2024', value: 1180 },
+    { period: 'Q4 2024', value: 1247 }
+  ],
+  month: [
+    { period: 'Jan 2024', value: 950 },
+    { period: 'Feb 2024', value: 975 },
+    { period: 'Mar 2024', value: 995 },
+    { period: 'Apr 2024', value: 1020 },
+    { period: 'May 2024', value: 1045 },
+    { period: 'Jun 2024', value: 1080 },
+    { period: 'Jul 2024', value: 1125 },
+    { period: 'Aug 2024', value: 1150 },
+    { period: 'Sep 2024', value: 1180 },
+    { period: 'Oct 2024', value: 1205 },
+    { period: 'Nov 2024', value: 1225 },
+    { period: 'Dec 2024', value: 1247 }
+  ]
+};
+
 // Dashboard statistics cards data
 const stats = [
   {
@@ -68,6 +138,8 @@ import {
 
 export default function Dashboard() {
   const [courses, setCourses] = useState<CourseWithVideos[]>(coursesWithContent);
+  const [revenuePeriod, setRevenuePeriod] = useState<'year' | 'quarter' | 'month'>('month');
+  const [studentsPeriod, setStudentsPeriod] = useState<'year' | 'quarter' | 'month'>('month');
   const [editingCourse, setEditingCourse] = useState<CourseWithVideos | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddCourseDialogOpen, setIsAddCourseDialogOpen] = useState(false);
@@ -453,6 +525,125 @@ export default function Dashboard() {
                 </Button>
               </div>
             ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Analytics Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Revenue Chart */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Revenue Analytics</CardTitle>
+                <CardDescription>Track revenue performance over time</CardDescription>
+              </div>
+              <Select value={revenuePeriod} onValueChange={(value: 'year' | 'quarter' | 'month') => setRevenuePeriod(value)}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="year">Year</SelectItem>
+                  <SelectItem value="quarter">Quarter</SelectItem>
+                  <SelectItem value="month">Month</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={revenueData[revenuePeriod]}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="period"
+                    className="text-muted-foreground"
+                    fontSize={12}
+                  />
+                  <YAxis
+                    className="text-muted-foreground"
+                    fontSize={12}
+                    tickFormatter={(value) => `$${value.toLocaleString()}`}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [`$${value.toLocaleString()}`, 'Revenue']}
+                    labelStyle={{ color: 'hsl(var(--foreground))' }}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: 'hsl(var(--primary))', strokeWidth: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Active Students Chart */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Active Students</CardTitle>
+                <CardDescription>Monitor student engagement trends</CardDescription>
+              </div>
+              <Select value={studentsPeriod} onValueChange={(value: 'year' | 'quarter' | 'month') => setStudentsPeriod(value)}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="year">Year</SelectItem>
+                  <SelectItem value="quarter">Quarter</SelectItem>
+                  <SelectItem value="month">Month</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={activeStudentsData[studentsPeriod]}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="period"
+                    className="text-muted-foreground"
+                    fontSize={12}
+                  />
+                  <YAxis
+                    className="text-muted-foreground"
+                    fontSize={12}
+                    tickFormatter={(value) => value.toLocaleString()}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [value.toLocaleString(), 'Active Students']}
+                    labelStyle={{ color: 'hsl(var(--foreground))' }}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px'
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke="hsl(var(--accent-foreground))"
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--accent-foreground))', strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6, stroke: 'hsl(var(--accent-foreground))', strokeWidth: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
