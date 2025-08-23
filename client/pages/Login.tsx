@@ -29,7 +29,7 @@ const Login: React.FC = () => {
           <img
             src="https://cdn.builder.io/api/v1/image/assets%2F38ef883953564d1a82331b4c525de032%2Fe861ade0635241c398abb23cc1b3fee3?format=webp&width=800"
             alt="Smart Learning Academy Logo"
-            className="w-24 h-24 object-contain"
+            className="w-32 h-32 object-contain"
           />
         </div>
         <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
