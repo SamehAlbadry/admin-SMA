@@ -1,4 +1,5 @@
 import "./global.css";
+import "./lib/suppress-react-warnings";
 
 import { Toaster } from "@/components/ui/toaster";
 import { createRoot } from "react-dom/client";
@@ -59,7 +60,6 @@ const App = () => (
               </DashboardLayout>
             </ProtectedRoute>
           } />
-              import Profile from "./pages/Profile"; // Added import for Profile
           <Route path="/students" element={
             <ProtectedRoute>
               <DashboardLayout>
