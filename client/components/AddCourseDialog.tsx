@@ -20,6 +20,7 @@ export default function AddCourseDialog({ open, setOpen, onAddCourse, categories
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    nextCourseRecommendation: '',
     instructors: [''],
     category: '',
     price: '',
@@ -69,6 +70,7 @@ export default function AddCourseDialog({ open, setOpen, onAddCourse, categories
     setFormData({
       title: '',
       description: '',
+      nextCourseRecommendation: '',
       instructors: [''],
       category: '',
       price: '',
@@ -156,6 +158,11 @@ export default function AddCourseDialog({ open, setOpen, onAddCourse, categories
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Course description" rows={3} />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="next-rec">Next Course Recommendation</Label>
+            <Input id="next-rec" value={formData.nextCourseRecommendation} onChange={(e) => setFormData({ ...formData, nextCourseRecommendation: e.target.value })} placeholder="e.g. Advanced React Patterns" />
           </div>
 
           <div className="grid grid-cols-3 gap-4">

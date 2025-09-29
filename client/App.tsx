@@ -18,7 +18,7 @@ import StudentProfile from "./pages/student/[id]";
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import AddUser from "./pages/AddUser";
+import Finance from "./pages/Finance";
 
 import Profile from "./pages/Profile"; // Added import for Profile
 
@@ -39,10 +39,10 @@ const App = () => (
               </DashboardLayout>
             </ProtectedRoute>
           } />
-          <Route path="/add-user" element={
+          <Route path="/finance" element={
             <ProtectedRoute>
               <DashboardLayout>
-                <AddUser />
+                <Finance />
               </DashboardLayout>
             </ProtectedRoute>
           } />

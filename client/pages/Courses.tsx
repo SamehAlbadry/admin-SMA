@@ -317,6 +317,13 @@ const handleAddCourse = async () => {
           <p className="text-muted-foreground">Manage your educational content and course offerings</p>
         </div>
 
+        <div className="flex items-center gap-3">
+          <Button onClick={() => setIsAddDialogOpen(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add New Course
+          </Button>
+        </div>
+
         <AddCourseDialog
           open={isAddDialogOpen}
           setOpen={setIsAddDialogOpen}
