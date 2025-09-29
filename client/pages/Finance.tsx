@@ -110,6 +110,15 @@ export default function Finance() {
   const avg = Math.round(rows.reduce((s, r) => s + r.amount, 0) / Math.max(rows.length, 1));
   const top = rows.reduce((p, c) => (c.amount > p.amount ? c : p), rows[0] || { label: "-", amount: 0 });
 
+  const totalSubtitle = useMemo(() => {
+    if (period === "yearly") return "Sum across all years";
+    if (period === "quarterly") return `Sum for ${year}`;
+    if (period === "monthly") return `Sum for ${year}`;
+    const mIdx = new Date().getMonth() % Math.max(months.length, 1);
+    const mLabel = months[mIdx]?.month ?? "Current Month";
+    return `Approx. for ${mLabel} ${year}`;
+  }, [period, year, months]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -150,7 +159,7 @@ export default function Finance() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{formatUSD(total)}</div>
-            <CardDescription>Sum for {year}</CardDescription>
+            <CardDescription>{totalSubtitle}</CardDescription>
           </CardContent>
         </Card>
         <Card>
