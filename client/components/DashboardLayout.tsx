@@ -12,7 +12,8 @@ import {
   GraduationCap,
   UserCheck,
   PlusCircle,
-  Bell
+  Bell,
+  DollarSign
 } from 'lucide-react';
 
 interface SidebarItem {
@@ -115,18 +116,18 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 </Link>
               );
             })}
-            {/* Add User link for admin only */}
+            {/* Finance link for admin only */}
             {user?.role === 'admin' && (
               <Link
-                to="/add-user"
+                to="/finance"
                 className={cn(
                   "flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors bg-green-100 text-green-800 hover:bg-green-200 mt-2"
                 )}
                 onClick={() => setSidebarOpen(false)}
               >
                 <div className="flex items-center space-x-3">
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Add User</span>
+                  <DollarSign className="w-4 h-4" />
+                  <span>Finance</span>
                 </div>
               </Link>
             )}
